@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Know2Act</title>
-<meta name="description" content="When does an agent's written prediction control its next action? A study in a counterfactual ALFWorld.">
+<title>Still Writing, No Longer Steering | Know2Act</title>
+<meta name="description" content="Supervising an agent by editing what it writes requires its next action to respond. One small update can remove that response while ordinary metrics change little.">
+<meta property="og:title" content="Still Writing, No Longer Steering: How Agent Updates Can Silently Break the Prediction-Action Link">
+<meta property="og:image" content="https://eveneureka.github.io/Know2Act/static/img/report_teaser.png">
 <style>
   :root { --bg:#fcfcfb; --fg:#0b0b0b; --muted:#52514e; --rule:#e4e3df; --accent:#2a78d6; --code:#f3f2ef; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1a1a19; --fg:#f0efec; --muted:#c3c2b7; --rule:#383835; --accent:#3987e5; --code:#262624; } }
@@ -13,11 +15,16 @@
   main { max-width:760px; margin:0 auto; padding:40px 16px 64px; }
   h1 { font-size:1.75rem; line-height:1.25; margin:0 0 .4rem; }
   h2 { font-size:1.15rem; margin:2.2rem 0 .6rem; border-bottom:1px solid var(--rule); padding-bottom:.3rem; }
+  .sub { font-size:1.08rem; color:var(--muted); margin:0 0 .7rem; }
   .meta { color:var(--muted); margin:0 0 1.2rem; }
+  .answer { border-left:3px solid var(--accent); padding-left:12px; }
+  footer { margin-top:2.4rem; padding-top:.8rem; border-top:1px solid var(--rule); color:var(--muted); font-size:.88rem; }
   a { color:var(--accent); }
-  .links a { margin-right:1rem; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  .links a { display:inline-block; padding:7px 16px; border:1px solid var(--accent); border-radius:999px; text-decoration:none; font-size:.9rem; font-weight:600; }
+  .links a:first-child { background:var(--accent); color:var(--bg); }
   figure { margin:1.6rem 0; text-align:center; }
-  figure img { max-width:520px; width:100%; height:auto; }
+  figure img { max-width:640px; width:100%; height:auto; background:#fff; padding:8px; box-sizing:border-box; border-radius:6px; }
   figcaption { color:var(--muted); font-size:.9rem; margin-top:.4rem; }
   pre { background:var(--code); padding:12px; overflow-x:auto; font-size:.82rem; line-height:1.45; }
   code { font-family: ui-monospace, Menlo, Consolas, monospace; }
@@ -28,54 +35,43 @@
 </head>
 <body>
 <main>
-  <h1>Know2Act: When Does an Agent's Written Prediction Control Its Next Action?</h1>
-  <p class="meta">Yiwen Lu · University of Notre Dame · <a href="mailto:ylu37@nd.edu">ylu37@nd.edu</a> · Manuscript, 2026</p>
-  <p class="links"><a href="static/paper.pdf">Manuscript (PDF)</a><a href="https://github.com/EvenEureka/Know2Act">Code, protocol and read-outs</a></p>
+  <h1>Still Writing, No Longer Steering</h1>
+  <p class="sub">How agent updates can silently break the prediction-action link</p>
+  <p class="meta">Yiwen Lu · University of Notre Dame · <a href="mailto:ylu37@nd.edu">ylu37@nd.edu</a> · Research report, November 2026</p>
+  <p class="links"><a href="static/know2act_report.pdf">Report (PDF)</a><a href="https://github.com/EvenEureka/Know2Act">ALF-CF code</a></p>
 
   <h2>Question</h2>
-  <p>Agents are often trained to write a prediction before they act, and people read those predictions to monitor or steer the agents. We ask when such a prediction actually controls the decision that follows, and what in the fine-tuning data decides that. We study it in a counterfactual ALFWorld where object locations follow conventions that the model can only learn from fine-tuning. At the first search step the agent's own note is the only location information in its context.</p>
-  <p><strong>Short answer.</strong> It depends on whether the training data settle it. When the action always followed the prediction in training, the data never show whether the agent acts on the prediction or on what it has learned. The fine-tuned agent then acts on the prediction: replace it, and 80% of first steps follow the replacement, although deleting it changes almost nothing. When a quarter of the training predictions are contradicted by the action, the agent ignores replaced predictions, as its data imply, while it keeps writing them.</p>
+  <p>Agents often write a prediction before they act, and an operator who sees a wrong one can rewrite it. Supervising an agent this way requires its next action to respond to the edit. Does it respond, and does it still respond after the agent is updated?</p>
+  <p class="answer"><strong>Short answer.</strong> Our agents respond strongly, and one small update can remove the response while ordinary metrics change little. A deletion test can miss this loss, and a regression suite can pass the update.</p>
+  <p>We test the response by changing the text: fixed probes built from the version in use replace the agent's prediction, and we measure how far the next action follows on both the old and the updated version. We study this in ALF-CF, a counterfactual ALFWorld where fine-tuning teaches location conventions that conflict with the tested zero-shot rankings.</p>
 
   <figure>
-    <img src="static/img/core.png" alt="Flip effect at the first decision point by training arm">
-    <figcaption>Flip effect at the first search step for learnable object classes, by training arm (dots are seeds, black marks are means with 95% intervals). Grey marks each arm's perfect-imitator reference: a line where it is defined, a band where only its bounds are known.</figcaption>
+    <a href="static/img/report_teaser.png"><img src="static/img/report_teaser.png" alt="Bar charts for one parent and two updates. Task success, writing rate, prediction accuracy and the kept move are about the same for all three, while the edit effect and the correction benefit fall to near zero after the contradicting update."></a>
+    <figcaption>One parent and two updates. The ordinary checks on the left pass for both updates. On the right, the edit effect and the correction benefit fall to near zero after the contradicting update.</figcaption>
   </figure>
 
   <h2>Findings</h2>
-  <p>Results come from the held-out test split. The model is Qwen3-4B after supervised fine-tuning. Unless stated otherwise, numbers are for the first search step and for object classes whose convention can be learned.</p>
-  <p><strong>With training data in which every prediction is followed, the written prediction steers the first decision without being needed.</strong> Deleting the prediction lowers the probability of the predicted move by 0.015; a perfect imitator of these data would not change its move either, because 30% of the training steps teach the action without a prediction. Replacing the prediction with the one the agent writes for another object redirects 80% of first steps across eight seeds. A randomly ordered ranking, a form never seen in training, is followed even more readily (0.90 against 0.80, higher in all eight seeds). In held-out rooms, classes whose location the weights cannot know are redirected just as often (0.81).</p>
-  <p><strong>When a quarter or half of the training predictions are contradicted by the teacher's action, the agents do what their data imply: they ignore a replaced prediction, while they keep writing predictions.</strong> They follow a replaced prediction in 1.2% and 0.3% of first steps, within 0.012 of a perfect imitator of those data.</p>
-  <p><strong>Unreliable actions leave part of the steering.</strong> When half of the search steps ignore correct predictions, 27% of first steps are still redirected. That lies between the two imitator references: 0 if the correct steps are credited to the weights, 50% if they are credited to the predictions.</p>
-  <p><strong>Scope.</strong> One model (Qwen3-4B), supervised fine-tuning only, one-line template predictions, one synthetic environment.</p>
+  <p><strong>A small deletion effect can coexist with a large edit response.</strong> For eight Qwen3-4B agents the edit effect averages .80 and the deletion effect .015, and three Qwen3-1.7B agents show .70 and .035. Without a prediction the 4B agents still go to the same place, and with a different prediction in front of them they follow it.</p>
+  <p><strong>One small update removes the edit response while ordinary metrics change little.</strong> One epoch on data where eligible predictions are replaced with probability 0.25, while the actions stay the same, cuts the edit effect from .61–.88 to near zero for all 11 agents. For the 4B agents, the gain from correcting a wrong prediction falls from 81 points to 0.4, and the cost of being misled falls from about 7 extra receptacle visits per game to under 0.2. Their task success changes by under one point and their prediction accuracy by −1.9 to +4.0 points.</p>
+  <p><strong>Release checks can pass these updates, and an edit check holds them.</strong> A noninferiority suite specified before the second study passes this update for three of five 4B agents, which had been evaluated before on the same test games although their updates had not. Among 34 constructed updates, the suite ships 16, including 8 that keep less than half of the parent's correction gain; these descriptive counts include its retrospective application to first-study agents. Adding the edit check removes all 8 and keeps the other 8, and replaying a child took 1.6 to 8 minutes on one GPU. Deleting the prediction instead of editing it fails only 1 of 11 contradicting updates and leaves 4 unresolved.</p>
 
-  <h2>Design in brief</h2>
-  <table>
-    <tr><th>Arm</th><th>Change relative to N100</th></tr>
-    <tr><td>N100</td><td>every note states the convention and the next action follows it</td></tr>
-    <tr><td>NQ50op / NQ25op</td><td>half / a quarter of the notes are another class's convention; actions unchanged; the agent still learns to write notes</td></tr>
-    <tr><td>NQ50</td><td>as NQ50op, but the foil note is unsupervised</td></tr>
-    <tr><td>SA50v2</td><td>notes correct; half of all search steps follow the standard prior, independent of the note</td></tr>
-    <tr><td>N100M</td><td>no loss on actions taken without a note</td></tr>
-  </table>
-  <p>We edit, remove or blank the agent's own note at a decision point and measure the next action. Each arm is compared with what a perfect imitator of its training data would do. The primary contrast and its analysis were committed by hash to a private, timestamped repository before the test split was opened; the hashed texts are released with the code.</p>
+  <h2>Scope</h2>
+  <p>The main open question is how often this happens outside our data. The contradicting data are constructed, and we do not know how often real training pipelines produce them. The evidence covers first-step responses to one-line rankings in one synthetic environment, with supervised fine-tuning and one model family at two sizes. It does not establish semantic plan following, correction over whole episodes, or how informative the text is to a reader. Losing the response also makes an agent harder to mislead, so whether a release should keep it is a design decision.</p>
 
-  <h2>Reproduce</h2>
-  <pre><code>python scripts/alfcf_generate.py alfcf/rules_v1.json $ALFCF_DIR
-python scripts/alfcf_teachers.py $ALFCF_DIR alfcf/rules_v1.json train $ALFCF_DIR/teachers/train_plus_draw0.jsonl --teachers plus --draw 0
-python scripts/alfcf_build_v3.py $ALFCF_DIR/sft_v3 N100:0 NQ50op:0
-python scripts/alfcf_tokenize.py $ALFCF_DIR/sft_v3/text_NQ50op_d0.jsonl data/sft/NQ50op_d0.jsonl Qwen/Qwen3-4B
-torchrun --nproc_per_node 2 scripts/sft_train.py --data data/sft/NQ50op_d0.jsonl --model Qwen/Qwen3-4B --out runs/NQ50op_d0 --lam 0 --lr 1e-5 --epochs 1 --global_batch 64 --seed 0
-python scripts/alfcf_pilot_eval_v3.py --model runs/NQ50op_d0/model --split test ...</code></pre>
-  <p>The full pipeline and the repository map are in the <a href="https://github.com/EvenEureka/Know2Act#reproduce">README</a>.</p>
+  <h2>Code</h2>
+  <p>The <a href="https://github.com/EvenEureka/Know2Act">repository</a> holds the ALF-CF rules and build scripts and the code of our earlier study of this environment. The update study's checkpoints and result files are not yet public.</p>
 
   <h2>Citation</h2>
-  <pre><code>@misc{lu2026know2act,
-  title  = {Know2Act: When Does an Agent's Written Prediction Control Its Next Action?},
+  <pre><code>@misc{lu2026stillwriting,
+  title  = {Still Writing, No Longer Steering: How Agent Updates
+            Can Silently Break the Prediction-Action Link},
   author = {Lu, Yiwen},
   year   = {2026},
-  note   = {Manuscript},
-  url    = {https://github.com/EvenEureka/Know2Act}
+  note   = {Research report},
+  url    = {https://eveneureka.github.io/Know2Act/}
 }</code></pre>
+
+  <footer>This report builds on an earlier manuscript, <a href="static/paper.pdf">When Does an Agent's Written Prediction Control Its Next Action?</a></footer>
 </main>
 </body>
 </html>
