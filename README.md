@@ -1,6 +1,6 @@
-> **Latest report:** [Still Writing, No Longer Steering: How Agent Updates Can Silently Break the Prediction-Action Link](https://eveneureka.github.io/Know2Act/static/know2act_report.pdf) (November 2026). It builds on the earlier study described below, and this repository holds that study's code and ALF-CF. See the [project page](https://eveneureka.github.io/Know2Act/).
+> **Latest report:** [Counterfactual Probing of Prediction-Action Coupling in Fine-Tuned Agents](https://eveneureka.github.io/Know2Act/static/know2act_report.pdf) (November 2026). It builds on the earlier study described below, and this repository holds that study's code and ALF-CF. See the [project page](https://eveneureka.github.io/Know2Act/).
 
-# Know2Act: When Does an Agent's Written Prediction Control Its Next Action?
+# Counterfactual Probing of Prediction-Action Coupling in Fine-Tuned Agents
 
 **Yiwen Lu** (ylu37@nd.edu), University of Notre Dame · Manuscript, 2026 · [PDF](paper/manuscript.pdf) · [Project page](https://eveneureka.github.io/Know2Act/)
 
