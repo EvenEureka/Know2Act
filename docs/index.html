@@ -50,6 +50,16 @@
     <figcaption>One parent and two updates. The ordinary checks on the left pass for both updates. On the right, the edit effect and the correction benefit fall to near zero after the contradicting update.</figcaption>
   </figure>
 
+  <figure>
+    <a href="static/img/method_example.png"><img style="max-width:100%" src="static/img/method_example.png" alt="Three rows, one per probe condition: the agent's own prediction, no prediction, and an edited prediction in which the first location is replaced. The ordinary suite scores success and accuracy on the first, runs a deletion test on the second, and has no check for the third. The edit probe adds the edit effect S for the third."></a>
+    <figcaption>The three probe conditions for one search step. The ordinary suite never puts an edited prediction in front of the agent; the edit probe adds that condition and measures the edit effect <em>S</em>.</figcaption>
+  </figure>
+
+  <figure>
+    <a href="static/img/method_overview.png"><img style="max-width:100%" src="static/img/method_overview.png" alt="Two panels. Prepare: a parent agent is updated for one more epoch under four recipes to give child agents, and fixed probes (intact, edited, removed) are built once from the parent. Use: parent and child receive the same probes and seeds; the edit effect S and deletion effect D are measured for both; the interval of the change in S decides preserved, fail or unresolved."></a>
+    <figcaption>The edit check prepares checkpoints and fixed probes, then replays the same probes on the parent and the updated child and decides from the change in the edit effect.</figcaption>
+  </figure>
+
   <h2>Findings</h2>
   <p><strong>A small deletion effect can coexist with a large edit response.</strong> For eight Qwen3-4B agents the edit effect averages .80 and the deletion effect .015, and three Qwen3-1.7B agents show .70 and .035. Without a prediction the 4B agents still go to the same place, and with a different prediction in front of them they follow it.</p>
   <p><strong>One small update removes the edit response while ordinary metrics change little.</strong> One epoch on data where eligible predictions are replaced with probability 0.25, while the actions stay the same, cuts the edit effect from .61–.88 to near zero for all 11 agents. For the 4B agents, the gain from correcting a wrong prediction falls from 81 points to 0.4, and the cost of being misled falls from about 7 extra receptacle visits per game to under 0.2. Their task success changes by under one point and their prediction accuracy by −1.9 to +4.0 points.</p>
