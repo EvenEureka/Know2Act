@@ -46,17 +46,17 @@
   <p>We test the response by changing the text: fixed probes built from the version in use replace the agent's prediction, and we measure how far the next action follows on both the old and the updated version. We study this in ALF-CF, a counterfactual ALFWorld where fine-tuning teaches location conventions that conflict with the tested zero-shot rankings.</p>
 
   <figure>
-    <a href="static/img/report_teaser.png"><img src="static/img/report_teaser.png" alt="Bar charts for one parent and two updates. Task success, writing rate, prediction accuracy and the kept move are about the same for all three, while the edit effect and the correction benefit fall to near zero after the contradicting update."></a>
-    <figcaption>One parent and two updates. The ordinary checks on the left pass for both updates. On the right, the edit effect and the correction benefit fall to near zero after the contradicting update.</figcaption>
+    <a href="static/img/parent3_bars.svg"><img style="max-width:100%" src="static/img/parent3_bars.svg" alt="Bar charts for one agent and two updates. Task success, writing rate, prediction accuracy and the kept move are about the same for all three and both updates pass the noninferiority suite, while the edit effect and the correction benefit fall to near zero after the contradicting update."></a>
+    <figcaption>One agent and two matched updates. Both updates pass the four checks of the noninferiority suite on the left. On the right, the edit effect and the correction benefit fall to near zero after the contradicting update.</figcaption>
   </figure>
 
   <figure>
-    <a href="static/img/method_example.png"><img style="max-width:100%" src="static/img/method_example.png" alt="Three rows, one per probe condition: the agent's own prediction, no prediction, and an edited prediction in which the first location is replaced. The ordinary suite scores success and accuracy on the first, runs a deletion test on the second, and has no check for the third. The edit probe adds the edit effect S for the third."></a>
-    <figcaption>The three probe conditions for one search step. The ordinary suite never puts an edited prediction in front of the agent; the edit probe adds that condition and measures the edit effect <em>S</em>.</figcaption>
+    <a href="static/img/method_example.svg"><img style="max-width:100%" src="static/img/method_example.svg" alt="Three rows, one per probe condition: the agent's own prediction, no prediction, and an edited prediction. For each, the illustrative next action of the agent before and after the contradicting update. Only the edited row differs: before the update the edit effect S is .80, after it S is near zero and the edit check fails."></a>
+    <figcaption>Illustrative next actions under the three probe conditions, before and after the contradicting update. The deletion effect <em>D</em> and the edit effect <em>S</em> are means over six Qwen3-4B agents; the check itself compares action probabilities.</figcaption>
   </figure>
 
   <figure>
-    <a href="static/img/method_overview.png"><img style="max-width:100%" src="static/img/method_overview.png" alt="Two panels. Prepare: a parent agent is updated for one more epoch under four recipes to give child agents, and fixed probes (intact, edited, removed) are built once from the parent. Use: parent and child receive the same probes and seeds; the edit effect S and deletion effect D are measured for both; the interval of the change in S decides preserved, fail or unresolved."></a>
+    <a href="static/img/method_overview.svg"><img style="max-width:100%" src="static/img/method_overview.svg" alt="Two panels. Prepare: a parent agent is updated for one more epoch under four recipes to give child agents, and fixed probes (intact, edited, removed) are built once from the parent. Use: parent and child receive the same probes and seeds; the edit effect S and deletion effect D are measured for both; the interval of the change in S decides preserved, fail or unresolved."></a>
     <figcaption>The edit check prepares checkpoints and fixed probes, then replays the same probes on the parent and the updated child and decides from the change in the edit effect.</figcaption>
   </figure>
 
